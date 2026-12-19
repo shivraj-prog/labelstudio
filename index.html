@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label Generator & Editor</title>
+<style id="pgstyle">@page{size:4in 6in;margin:0}</style>
+<style>
+:root{--bg:#dde1e5;--dot:#c4cad0;--panel:#fff;--ink:#14181c;--mut:#5b6670;--line:#d5dade;--acc:#ffcf1f;--acc2:#d9a900;--field:#f3f5f6;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#101316;--dot:#222a30;--panel:#1b2025;--ink:#edf0f2;--mut:#9aa6b0;--line:#323a41;--field:#12161a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:420px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;gap:12px;align-items:center;padding:16px 18px 6px}
+.logo{width:38px;height:38px;border-radius:9px;flex:none;background:linear-gradient(var(--acc),var(--acc)) 6px 6px/11px 11px no-repeat,linear-gradient(var(--acc),var(--acc)) 21px 6px/11px 11px no-repeat,linear-gradient(var(--acc),var(--acc)) 6px 21px/11px 11px no-repeat,linear-gradient(var(--acc),var(--acc)) 21px 21px/5px 5px no-repeat,linear-gradient(var(--acc),var(--acc)) 27px 27px/5px 5px no-repeat,#14181c}
+h1{font-size:18px;margin:0;letter-spacing:-.02em}
+.brand p{margin:0;color:var(--mut);font-size:12.5px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 18px 0;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:10px}
+.tab{border:0;background:none;padding:7px 2px;font-size:13px;border-radius:7px;font-weight:600;color:var(--mut);cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.scroll{flex:1;overflow:auto;padding:16px 18px}
+aside footer{padding:10px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px}
+body[data-tab=mat] [data-tab]:not([data-tab=mat]),body[data-tab=design] [data-tab]:not([data-tab=design]),body[data-tab=page] [data-tab]:not([data-tab=page]),body[data-tab=settings] [data-tab]:not([data-tab=settings]){display:none}
+h3{font-size:13px;margin:0 0 8px;font-weight:700}
+.rowhead{display:flex;justify-content:space-between;align-items:baseline}
+.mut{color:var(--mut);font-size:12px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0;transition:border-color .15s}
+input:hover,select:hover,textarea:hover{border-color:var(--mut)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--ink)}
+input:disabled{opacity:.5}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc2);color:#14181c;font-weight:700}
+button.pri:hover{background:#ffd93f}
+button.wide{width:100%;padding:10px}
+.grp{margin-bottom:20px;padding-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.grid label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.grid label.chk{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;color:var(--ink);font-size:13px}
+.grid label.chk input{width:auto}
+.rw{display:grid;grid-template-columns:56px 1fr 62px 30px;gap:6px 8px;padding:10px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;transition:border-color .15s,box-shadow .15s}
+.rw:focus-within{border-color:var(--ink)}
+.rw.hl{border-color:var(--acc2);box-shadow:0 0 0 3px var(--acc)}
+.rw>input{font-weight:700;font-size:15px}
+.mq{grid-row:1/3;width:56px;height:56px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px;display:grid;place-items:center}
+.mq svg{width:100%;height:100%;display:block}.mq path{fill:#000}.mq span{font-size:11px;color:#8a949c}
+.qty{display:flex;align-items:center;gap:3px;color:var(--mut)}
+.qty input{padding:7px 5px;text-align:center}
+.x{border:0;background:none;color:var(--mut);padding:0;font-size:16px}
+.x:hover{color:var(--bad);border:0}
+.rw .s2{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.s2 input{flex:1 1 130px}.s2 input.date{flex:0 0 126px}.s2 input.number{flex:0 0 96px}
+details.bulk{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+details.bulk summary{cursor:pointer;font-weight:600}
+textarea{min-height:84px;margin-top:10px;font-size:12.5px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fld{padding:10px;margin-bottom:10px;border:1px solid var(--line);border-radius:11px}
+.fh{display:flex;gap:4px;margin-bottom:8px}.fh input{font-weight:700}
+.fh .x{width:28px;flex:none}.fh .x:disabled{opacity:.3;cursor:default}.fh .x:not([data-rm]):hover{color:var(--ink)}
+.fg{display:grid;grid-template-columns:1fr 104px;gap:8px;margin-bottom:10px}
+.fg label,.qk{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.qk{margin-top:10px}
+.sw{position:relative;display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600;font-size:13px;width:max-content}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.trk{width:36px;height:20px;border-radius:20px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.trk::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .15s}
+.sw input:checked~.trk{background:var(--acc2)}
+.sw input:checked~.trk::after{transform:translateX(16px)}
+.sw input:focus-visible~.trk{outline:2px solid var(--acc);outline-offset:2px}
+.sw b::before{content:"Invisible";color:var(--mut)}
+.sw input:checked~b::before{content:"Visible";color:var(--ink)}
+.s2:empty{display:none}
+.seg{display:flex;padding:3px;gap:2px;background:var(--field);border:1px solid var(--line);border-radius:9px}
+.sg{border:0;background:none;padding:5px 11px;border-radius:6px;font-weight:600;color:var(--mut)}
+.sg:hover{border:0;color:var(--ink)}
+.sg[aria-checked=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#gen{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+#gen.dirty{box-shadow:0 0 0 3px var(--acc)}
+.note{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--mut)}
+.note b{color:var(--ink)}
+main{min-width:0;overflow:auto;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px}
+.bar{position:sticky;top:14px;margin:14px 22px 0;padding:8px 10px 8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.14);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.st{margin-right:auto;font-size:13px;font-weight:600}
+.st small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.warn{color:var(--bad);font-weight:600}
+.zoom{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.zoom input{width:110px;padding:0;accent-color:#14181c}
+#zv{width:34px;text-align:right}
+#pages{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding:24px 28px 60px}
+.pw{flex:none}
+.cap{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 7px 2px}
+.page{position:relative;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3),0 14px 30px rgba(0,0,0,.18);overflow:hidden}
+.ghost{position:absolute;border:1px dashed #c9ced3;border-radius:2px}
+.lb{position:absolute;color:#000;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lb:hover::after{content:"";position:absolute;inset:-2px;border-radius:3px;box-shadow:0 0 0 2px var(--acc);pointer-events:none}
+.bd{position:absolute;box-sizing:border-box}
+.lb svg{position:absolute}
+.ln{position:absolute;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;color:#000}
+.empty{margin:70px auto;max-width:320px;text-align:center;color:var(--mut)}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media (max-width:900px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}.scroll{max-height:70vh}main{overflow:visible}}
+@media print{
+ html,body{background:#fff}
+ aside,.bar,.empty,.cap,.ghost{display:none!important}
+ .app{display:block;height:auto}
+ main{overflow:visible;background:none}
+ #pages{display:block;padding:0;zoom:1!important}
+ .pw{break-after:page;page-break-after:always}
+ .pw:last-child{break-after:auto;page-break-after:auto}
+ .page{box-shadow:none}
+ .lb{cursor:auto}.lb:hover::after{display:none}
+}
+</style>
+</head>
+<body data-tab="mat">
+<div class="app">
+<aside class="ui">
+ <header class="brand"><div class="logo" aria-hidden="true"></div><div><h1>Label Studio</h1><p>Material labels with automatic QR codes</p></div></header>
+ <nav class="tabs" role="tablist"><button class="tab" data-t="mat" aria-selected="true">Materials</button><button class="tab" data-t="design" aria-selected="false">Label design</button><button class="tab" data-t="page" aria-selected="false">Page &amp; print</button><button class="tab" data-t="settings" aria-selected="false">Settings</button></nav>
+ <div class="scroll">
+  <div data-tab="mat">
+   <div class="rowhead"><h3>Materials</h3><span class="mut" id="cnt"></span></div>
+   <div id="rows"></div>
+   <button class="pri wide" id="add">+ Add material</button>
+   <p class="mut">Each new row counts the ID up from the last one. “×” is the number of copies to print.</p>
+   <details class="bulk"><summary>Paste many at once</summary>
+    <textarea id="bulk" placeholder="One per line: ID, description, date&#10;001000002, Chickpeas, 16-12-2026&#10;001000003, Millet Flour, 17-12-2026"></textarea>
+    <div class="row"><button id="bulkAdd">Add pasted lines</button><button id="clr">Clear all materials</button></div>
+   </details>
+  </div>
+  <div id="ctl"></div>
+  <div data-tab="settings">
+   <div class="rowhead"><h3>Fields</h3><span class="mut">Order here = order on the label</span></div>
+   <div id="fl"></div>
+   <button class="wide" id="addF">+ Add field</button>
+   <h3 style="margin-top:22px">QR code / Barcode</h3>
+   <div class="fld"><label class="sw"><input type="checkbox" id="qrShow"><span class="trk"></span><b></b></label><p class="mut" style="margin:10px 0 0">Pick QR Code or Barcode above the preview and press Generate. Both always contain Material ID, Product Name (Description) and Part ID, even when a field is Invisible.</p></div>
+   <p class="mut">Invisible fields stay in the Materials form but are left off the preview, print and PDF. Changes apply immediately.</p>
+   <div class="row"><button id="resetF">Restore default fields</button></div>
+  </div>
+  <div data-tab="page"><div class="note"><b>Printing on the Helett H30C Pro</b><br>Choose the Helett driver, set paper size to match the page size here (4 × 6 in by default), margins None, scale 100% (not “Fit to page”), and turn off headers and footers. Output is pure black on white with vector QR codes. If scans fail, enlarge the QR code.</div></div>
+ </div>
+ <footer><span>Changes save automatically</span><button id="reset">Reset design</button></footer>
+</aside>
+<main>
+ <div class="bar"><div class="st" id="st"></div><div class="seg" role="radiogroup" aria-label="Code type"><button class="sg" role="radio" data-ct="qr" aria-checked="true">QR Code</button><button class="sg" role="radio" data-ct="barcode" aria-checked="false">Barcode</button></div><button id="gen">Generate QR Code</button><label class="zoom">Zoom<input type="range" id="zm" min="60" max="220" value="140"><span id="zv"></span></label><button id="pdf">Download PDF</button><button class="pri" id="prn">Print</button></div>
+ <div id="pages"></div>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DEF={codeType:'qr',bh:.4,qrShow:true,qrKey:'id',pw:4,ph:6,cols:2,rows:4,mg:.15,gap:.1,auto:true,lw:1.8,lh:1.35,skip:0,
+ p1:'Material ID: ',p2:'Description: ',p3:'Receiving Date: ',df:'dmy',fi:7.5,fd:6.5,ft:6.5,ls:1.15,al:'left',bold:true,
+ qr:.65,qg:.06,pad:.05,ec:'M',bs:'double',bt:1,bg:1.5};
+const TODAY=new Date().toISOString().slice(0,10);
+const DF=()=>[{k:'id',name:'Material ID',label:'Material ID: ',type:'text',show:true},{k:'desc',name:'Description',label:'Description: ',type:'text',show:false},{k:'date',name:'Receiving Date',label:'Rec Date: ',type:'date',show:true},{k:'partId',name:'Part ID',label:'Part ID: ',type:'text',show:true}];
+let F=DF(),S={...DEF},R=[{id:'001000001',desc:'Quinoa Seeds',date:'2026-12-16',qty:1}];
+try{const j=JSON.parse(localStorage.getItem('lblgen1'));if(j){S={...DEF,...j.S};R=j.R||R;if(j.F)F=j.F}}catch(e){}
+const save=()=>{try{localStorage.setItem('lblgen1',JSON.stringify({S,R,F}))}catch(e){}};
+
+const CT={'Page & grid':[['pw','Paper width (in)','n',1,20,.05],['ph','Paper height (in)','n',1,30,.05],['cols','Columns','n',1,10,1],['rows','Rows','n',1,20,1],['pp','Labels per page','n',1,200,1],['mg','Page margin (in)','n',0,2,.01],['gap','Spacing between labels (in)','n',0,1,.01],['skip','Skip first N slots','n',0,199,1],['auto','Auto-fit label size to page','c'],['lw','Label width (in)','n',.5,10,.01],['lh','Label height (in)','n',.3,10,.01]],
+'Label text':[['df','Date format','s',[['dmy','DD-MM-YYYY'],['dmys','DD/MM/YYYY'],['ymd','YYYY-MM-DD']]],['fi','Material ID size (pt)','n',3,40,.5],['fd','Other fields size (pt)','n',3,40,.5],['ls','Line spacing','n',.8,2.5,.05],['al','Text alignment','s',[['left','Left'],['center','Center'],['right','Right']]],['bold','Bold text','c']],
+'QR / Barcode':[['qr','QR size (in)','n',.2,3,.01],['bh','Barcode height (in)','n',.15,2,.01],['qg','QR to text gap (in)','n',0,1,.01],['pad','Padding inside border (in)','n',0,.5,.01],['ec','Error correction','s',[['L','Low'],['M','Medium'],['Q','Quartile'],['H','High']]]],
+'Border':[['bs','Style','s',[['double','Double line'],['single','Single line'],['dashed','Dashed'],['none','None']]],['bt','Line thickness (pt)','n',.25,6,.25],['bg','Gap between double lines (pt)','n',0,10,.25]]};
+$('ctl').innerHTML=Object.entries(CT).map(([h,l])=>`<section class="grp" data-tab="${h=='Page & grid'?'page':'design'}"><h3>${h}</h3><div class="grid">`+l.map(([k,lab,t,a,b,c])=>{
+ if(t=='c')return `<label class="chk"><input type="checkbox" data-k="${k}" data-t="c">${lab}</label>`;
+ if(t=='s')return `<label>${lab}<select data-k="${k}" data-t="s">${a.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>`;
+ if(t=='t')return `<label>${lab}<input data-k="${k}" data-t="t"></label>`;
+ return `<label>${lab}<input type="number" data-k="${k}" data-t="n" min="${a}" max="${b}" step="${c}"></label>`}).join('')+`</div></section>`).join('');
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function geo(){const lw=S.auto?(S.pw-2*S.mg-S.gap*(S.cols-1))/S.cols:S.lw,lh=S.auto?(S.ph-2*S.mg-S.gap*(S.rows-1))/S.rows:S.lh;return{lw:+lw.toFixed(4),lh:+lh.toFixed(4)}}
+function sync(){const g=geo();document.querySelectorAll('[data-k]').forEach(e=>{if(e===document.activeElement)return;const k=e.dataset.k;
+ if(e.dataset.t=='c')e.checked=S[k];else e.value=k=='pp'?S.cols*S.rows:(k=='lw'||k=='lh')&&S.auto?g[k]:S[k];
+ if(k=='lw'||k=='lh')e.disabled=S.auto})}
+$('ctl').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;let v;
+ if(el.dataset.t=='c')v=el.checked;else if(el.dataset.t=='n'){v=parseFloat(el.value);if(isNaN(v))return}else v=el.value;
+ if(k=='pp')S.rows=Math.max(1,Math.ceil(v/S.cols));else S[k]=v;
+ if((k=='lw'||k=='lh')&&S.auto)return;sync();save();render()});
+
+// ---- date, wrap, layout (shared by preview and PDF) ----
+function fmt(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');if(!m)return d||'';return S.df=='ymd'?d:m[3]+(S.df=='dmys'?'/':'-')+m[2]+(S.df=='dmys'?'/':'-')+m[1]}
+function parseDate(s){s=(s||'').trim();let m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(s);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(s)?s:TODAY}
+const cx=document.createElement('canvas').getContext('2d');
+function wrap(t,pt,w){cx.font=(S.bold?'bold ':'')+(pt*96/72)+'px Arial';const W=s=>cx.measureText(s).width/96;const out=[];let cur='';
+ for(const word of t.split(/\s+/)){let tr=cur?cur+' '+word:word;if(W(tr)<=w||!cur){cur=tr;
+  while(W(cur)>w&&cur.length>1){let i=cur.length-1;while(i>1&&W(cur.slice(0,i))>w)i--;out.push(cur.slice(0,i));cur=cur.slice(i)}}
+  else{out.push(cur);cur=word}}
+ if(cur)out.push(cur);return out}
+const payload=r=>'Material ID: '+(r.id||'')+'\nProduct Name: '+(r.desc||'')+'\nPart ID: '+(r.partId||'');
+const B128=[1740,1644,1638,1176,1164,1100,1224,1220,1124,1608,1604,1572,1436,1244,1230,1484,1260,1254,1650,1628,1614,1764,1652,1902,1868,1836,1830,1892,1844,1842,1752,1734,1590,1304,1112,1094,1416,1128,1122,1672,1576,1570,1464,1422,1134,1496,1478,1142,1910,1678,1582,1768,1762,1774,1880,1862,1814,1896,1890,1818,1914,1602,1930,1328,1292,1200,1158,1068,1062,1424,1412,1232,1218,1076,1074,1554,1616,1978,1556,1146,1340,1212,1182,1508,1268,1266,1956,1940,1938,1758,1782,1974,1400,1310,1118,1512,1506,1960,1954,1502,1518,1886,1966,1668,1680,1692].map(n=>n.toString(2).padStart(11,'0'));B128.push('1100011101011');
+function bc128(t){const v=[104];for(const ch of t){const c=ch.charCodeAt(0);if(c>=32&&c<=126)v.push(c-32);else if(c<32)v.push(98,c+64);else v.push(31)}
+ let sum=v[0];for(let i=1;i<v.length;i++)sum+=v[i]*i;v.push(sum%103,106);return v.map(x=>B128[x]).join('')}
+function code(r,type){if(!r.id)return null;const p=payload(r);if(type=='barcode')return{bits:bc128(p)};const q=qrOf(p);return q?{q}:null}
+function layout(r){const{lw,lh}=geo();const e=S.bs=='none'?0:S.bs=='double'?(2*S.bt+S.bg)/72:S.bt/72;
+ const bc=S.qrShow&&S.codeType=='barcode',iw=lw-2*e-2*S.pad,ih=lh-2*e-2*S.pad;
+ const q=S.qrShow&&!bc?Math.max(0,Math.min(S.qr,ih)):0,qx=e+S.pad,qy=(lh-q)/2,bx=qx,by=qx,bw=Math.max(.1,iw),bh=Math.max(.05,Math.min(S.bh,ih)),
+ tx=bc?bx:qx+(q?q+S.qg:0),tw=bc?bw:Math.max(.1,lw-e-S.pad-tx);
+ const lines=[];F.forEach(f=>{const v=r[f.k];if(!f.show||!v)return;const pt=f.k=='id'?S.fi:S.fd;wrap((f.label||'')+(f.type=='date'?fmt(v):v),pt,tw).forEach(t=>lines.push({t,pt,h:pt*S.ls/72}))});
+ const H=lines.reduce((a,l)=>a+l.h,0),top=by+bh+.04;let y=bc?top+Math.max(0,(lh-e-S.pad-top-H)/2):(lh-H)/2;lines.forEach(l=>{l.y=y;y+=l.h});
+ return{q,qx,qy,tx,tw,lines,e,bc,bx,by,bw,bh}}
+if(window.qrcode&&qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+function qrOf(id){if(!id||!window.qrcode)return null;try{const q=qrcode(0,S.ec);q.addData(id);q.make();return q}catch(e){return null}}
+
+// ---- labels, pages ----
+function labels(){const a=[];for(let k=0;k<S.skip;k++)a.push(null);R.forEach((r,i)=>{if(!r.id&&!F.some(f=>f.type!='date'&&r[f.k]))return;for(let n=0;n<Math.max(1,r.qty|0);n++)a.push({...r,i})});return a}
+function pos(i){const{lw,lh}=geo();return{x:S.mg+(i%S.cols)*(lw+S.gap),y:S.mg+(Math.floor(i/S.cols)%S.rows)*(lh+S.gap)}}
+function runs(bits,f){const n=bits.length;for(let i=0;i<n;){if(bits[i]=='1'){let j=i;while(j<n&&bits[j]=='1')j++;f(i,j-i);i=j}else i++}}
+function qrSvg(r,L){if(!S.qrShow)return'';const c=code(r,S.codeType);if(!c)return'';
+ if(c.bits){let d='';runs(c.bits,(i,w)=>d+=`M${i} 0h${w}v1h-${w}z`);return`<svg viewBox="-10 0 ${c.bits.length+20} 1" preserveAspectRatio="none" shape-rendering="crispEdges" style="left:${L.bx}in;top:${L.by}in;width:${L.bw}in;height:${L.bh}in"><path d="${d}" fill="#000"/></svg>`}
+ const q=c.q,n=q.getModuleCount(),m=1;let d='';
+ for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))d+=`M${b+m} ${a+m}h1v1h-1z`;
+ return`<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" style="left:${L.qx}in;top:${L.qy}in;width:${L.q}in;height:${L.q}in"><path d="${d}" fill="#000"/></svg>`}
+function lab(r,x,y){const{lw,lh}=geo(),L=layout(r),bt=S.bt;
+ let h=`<div class="lb" data-i="${r.i}" style="left:${x}in;top:${y}in;width:${lw}in;height:${lh}in">`;
+ if(S.bs!='none')h+=`<div class="bd" style="inset:0;border:${bt}pt ${S.bs=='dashed'?'dashed':'solid'} #000"></div>`;
+ if(S.bs=='double')h+=`<div class="bd" style="inset:${(bt+S.bg)/72}in;border:${bt}pt solid #000"></div>`;
+ h+=qrSvg(r,L);
+ L.lines.forEach(l=>h+=`<div class="ln" style="left:${L.tx}in;top:${l.y}in;width:${L.tw}in;height:${l.h}in;line-height:${l.h}in;font-size:${l.pt}pt;text-align:${S.al};font-weight:${S.bold?700:400}">${esc(l.t)}</div>`);
+ return h+'</div>'}
+function render(){const g=geo(),per=S.cols*S.rows,L=labels(),n=L.filter(Boolean).length;let h='';
+ const np=n?Math.ceil(L.length/per):0;
+ for(let p=0;p<np;p++){h+=`<div class="pw"><div class="cap">Page ${p+1} of ${np}</div><div class="page" style="width:${S.pw}in;height:${S.ph-.005}in">`;
+  const sl=L.slice(p*per,(p+1)*per);sl.forEach((r,i)=>{if(r){const o=pos(i);h+=lab(r,o.x,o.y)}});for(let i=sl.length;i<per;i++){const o=pos(i);h+=`<div class="ghost" style="left:${o.x}in;top:${o.y}in;width:${g.lw}in;height:${g.lh}in"></div>`}h+='</div></div>'}
+ $('pages').innerHTML=h||'<div class="empty"><strong>No labels yet</strong>Add a material and its label appears here.</div>';
+ const over=!S.auto&&(2*S.mg+S.cols*g.lw+(S.cols-1)*S.gap>S.pw+.001||2*S.mg+S.rows*g.lh+(S.rows-1)*S.gap>S.ph+.001);
+ 
+ let wm='';if(S.qrShow&&n){const big=L.filter(Boolean).reduce((a,b)=>payload(b).length>payload(a).length?b:a),T=layout(big),c=code(big,S.codeType);
+  if(c&&c.bits){const need=(c.bits.length+20)*2/203;if(T.bw<need)wm=`Barcode holds the full details but needs about ${need.toFixed(1)} in of width to scan reliably on a 203 dpi printer; this label allows ${T.bw.toFixed(1)} in. Use a wider label or QR Code.`}
+  else if(c){const need=(c.q.getModuleCount()+2)*2/203;if(T.q<need)wm=`QR code is dense. Set QR size to about ${need.toFixed(2)} in or more for reliable scanning.`}}
+ $('st').innerHTML=`${n} label${n==1?'':'s'} on ${np} page${np==1?'':'s'}<small>Each label ${g.lw.toFixed(2)} × ${g.lh.toFixed(2)} in</small>`+(over?'<small class="warn">Labels overflow the page. Reduce size, rows or columns.</small>':'')+(wm?`<small class="warn">${wm}</small>`:'');
+ $('cnt').textContent=R.length+(R.length==1?' record':' records');document.querySelectorAll('#rows .rw').forEach(w=>{w.querySelector('.mq').innerHTML=mini(R[w.dataset.i])});
+ $('pgstyle').textContent=`@page{size:${S.pw}in ${S.ph}in;margin:0}`}
+
+// ---- PDF (vector, same layout numbers as the preview) ----
+function pdf(){const L=labels();if(!L.some(Boolean)){alert('Add at least one material first.');return}
+ if(!window.jspdf){alert('PDF library not loaded. Check your internet connection.');return}
+ const o=S.pw>S.ph?'l':'p',d=new jspdf.jsPDF({unit:'in',format:[S.pw,S.ph],orientation:o}),per=S.cols*S.rows,{lw,lh}=geo();
+ for(let p=0;p*per<L.length;p++){if(p)d.addPage([S.pw,S.ph],o);
+  L.slice(p*per,(p+1)*per).forEach((r,i)=>{if(!r)return;const{x,y}=pos(i),T=layout(r),h=S.bt/144;
+   d.setDrawColor(0);d.setFillColor(0);d.setTextColor(0);d.setLineWidth(S.bt/72);d.setLineDashPattern(S.bs=='dashed'?[.05,.035]:[],0);
+   if(S.bs!='none')d.rect(x+h,y+h,lw-2*h,lh-2*h);
+   if(S.bs=='double'){const k=(S.bt+S.bg)/72;d.setLineDashPattern([],0);d.rect(x+k+h,y+k+h,lw-2*k-2*h,lh-2*k-2*h)}
+   const c=S.qrShow?code(r,S.codeType):null;
+   if(c&&c.bits){const m=T.bw/(c.bits.length+20);runs(c.bits,(i,w)=>d.rect(x+T.bx+(i+10)*m,y+T.by,w*m+.001,T.bh,'F'))}
+   else if(c){const q=c.q,n=q.getModuleCount(),m=T.q/(n+2);for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))d.rect(x+T.qx+(b+1)*m,y+T.qy+(a+1)*m,m+.002,m+.002,'F')}
+   d.setFont('helvetica',S.bold?'bold':'normal');
+   T.lines.forEach(l=>{d.setFontSize(l.pt);const X=x+T.tx+(S.al=='center'?T.tw/2:S.al=='right'?T.tw:0);d.text(l.t,X,y+l.y+l.h/2,{align:S.al,baseline:'middle'})})})}
+ d.save('labels.pdf')}
+
+// ---- materials UI ----
+function mini(r){const c=code(r,S.codeType);if(!c)return'<span>Code</span>';
+ if(c.bits){let d='';runs(c.bits,(i,w)=>d+=`M${i} 0h${w}v1h-${w}z`);return`<svg viewBox="-10 0 ${c.bits.length+20} 1" preserveAspectRatio="none" style="height:55%"><path d="${d}"/></svg>`}
+ const q=c.q,n=q.getModuleCount();let d='';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))d+=`M${b+1} ${a+1}h1v1h-1z`;return`<svg viewBox="0 0 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${d}"/></svg>`}
+function rowsUI(){const inp=(f,r)=>{const h=esc(f.name+(f.show?'':' (not printed)'));return`<input data-f="${f.k}" class="${f.type}" type="${f.type=='date'?'date':f.type=='number'?'number':'text'}"${f.type=='number'?' step="any"':''} placeholder="${h}" title="${h}" value="${esc(r[f.k]||'')}" aria-label="${esc(f.name)}">`};
+ $('rows').innerHTML=R.map((r,i)=>`<div class="rw" data-i="${i}"><div class="mq"></div>${F[0]?inp(F[0],r):'<span></span>'}<label class="qty">×<input data-f="qty" type="number" min="1" value="${r.qty}" title="Copies" aria-label="Copies"></label><button class="x" data-del title="Delete" aria-label="Delete">✕</button><div class="s2">${F.slice(1).map(f=>inp(f,r)).join('')}</div></div>`).join('')||'<p class="mut">No materials yet. Add one to start.</p>'}
+$('rows').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const r=R[e.target.closest('.rw').dataset.i];r[f]=f=='qty'?Math.max(1,parseInt(e.target.value)||1):e.target.value;save();render()});
+$('rows').addEventListener('click',e=>{if(e.target.closest('[data-del]')){R.splice(e.target.closest('.rw').dataset.i,1);save();rowsUI();render()}});
+const inc=s=>{const m=/^(.*?)(\d+)$/.exec(s||'');return m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):''};
+$('add').onclick=()=>{const l=R[R.length-1];{const n={qty:1};F.forEach(f=>{const v=l?l[f.k]:'';n[f.k]=f.k==QK()?inc(v):f.k=='partId'?'':f.type=='date'?(v||TODAY):(v||'')});R.push(n)};save();rowsUI();render();const rs=$('rows').querySelectorAll('.rw');rs[rs.length-1].querySelector('input').focus()};
+$('clr').onclick=()=>{if(!R.length||confirm('Delete all materials?')){R=[];save();rowsUI();render()}};
+$('bulkAdd').onclick=()=>{$('bulk').value.split('\n').forEach(l=>{if(!l.trim())return;const p=l.split(/\t|,/).map(s=>s.trim());const r={qty:Math.max(1,parseInt(p[F.length])||1)};F.forEach((f,j)=>{const v=p[j]||'';r[f.k]=f.type=='date'?parseDate(v):v});R.push(r)});$('bulk').value='';save();rowsUI();render()};
+$('reset').onclick=()=>{S={...DEF};save();sync();settingsUI();pend=S.codeType;ctUI();render()};
+$('pages').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;const w=$('rows').querySelector(`.rw[data-i="${b.dataset.i}"]`);if(!w)return;
+ $('rows').querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));setTab('mat');w.classList.add('hl');w.scrollIntoView({block:'center'});w.querySelector('input').focus()});
+$('prn').onclick=()=>window.print();$('pdf').onclick=pdf;
+
+function setTab(t){document.body.dataset.tab=t;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==t))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$('zm').oninput=e=>{$('pages').style.zoom=$('zm').value/100;$('zv').textContent=$('zm').value+'%'};$('zm').oninput();
+const QK=()=>F.some(f=>f.k==S.qrKey)?S.qrKey:(F[0]&&F[0].k);
+function qkOpts(){$('bulk').placeholder='One per line: '+F.map(f=>f.name).concat('copies').join(', ')}
+function settingsUI(){$('fl').innerHTML=F.map((f,i)=>`<div class="fld" data-k="${f.k}"><div class="fh"><input data-s="name" value="${esc(f.name)}" aria-label="Field name"><button class="x" data-mv="-1" title="Move up" ${i?'':'disabled'}>↑</button><button class="x" data-mv="1" title="Move down" ${i<F.length-1?'':'disabled'}>↓</button><button class="x" data-rm title="Remove field" ${F.length>1?'':'disabled'}>✕</button></div><div class="fg"><label>Printed on label as<input data-s="label" value="${esc(f.label)}"></label><label>Type<select data-s="type">${[['text','Text'],['date','Date'],['number','Number']].map(o=>`<option value="${o[0]}"${f.type==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div><label class="sw"><input type="checkbox" data-s="show"${f.show?' checked':''}><span class="trk"></span><b></b></label></div>`).join('');$('qrShow').checked=S.qrShow;qkOpts()}
+$('fl').addEventListener('input',e=>{const s=e.target.dataset.s;if(!s)return;const f=F.find(x=>x.k==e.target.closest('.fld').dataset.k);f[s]=s=='show'?e.target.checked:e.target.value;save();if(s=='name')qkOpts();if(s!='label')rowsUI();render()});
+$('fl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.fld').dataset.k,i=F.findIndex(x=>x.k==k);
+ if(b.hasAttribute('data-rm')){if(F.length<2||!confirm('Remove the field “'+F[i].name+'”? Its values are deleted from all records.'))return;F.splice(i,1);R.forEach(r=>delete r[k])}
+ else if(b.dataset.mv){const j=i+ +b.dataset.mv;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]]}else return;
+ save();settingsUI();rowsUI();render()});
+$('addF').onclick=()=>{F.push({k:'f'+Date.now().toString(36),name:'New field',label:'New field: ',type:'text',show:true});save();settingsUI();rowsUI();render();const n=$('fl').querySelector('.fld:last-child [data-s=name]');n.focus();n.select()};
+$('qrShow').onchange=()=>{S.qrShow=$('qrShow').checked;save();render()};
+$('resetF').onclick=()=>{if(!confirm('Restore the default fields and visibility?'))return;F=DF();S.qrKey='id';S.qrShow=true;save();settingsUI();rowsUI();render()};
+let pend=S.codeType;
+function ctUI(){document.querySelectorAll('.sg').forEach(b=>b.setAttribute('aria-checked',b.dataset.ct==pend));$('gen').textContent='Generate '+(pend=='qr'?'QR Code':'Barcode');$('gen').classList.toggle('dirty',pend!=S.codeType)}
+document.querySelectorAll('.sg').forEach(b=>b.onclick=()=>{pend=b.dataset.ct;ctUI()});
+$('gen').onclick=()=>{S.codeType=pend;save();ctUI();render()};
+settingsUI();rowsUI();sync();render();ctUI();
+if(!window.qrcode)$('st').textContent='QR library failed to load. Check your internet connection and reload.';
+</script>
+</body>
+</html>
